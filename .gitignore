@@ -1,0 +1,75 @@
+# ==== PX4 / C++ firmware ====
+firmware/px4/build/
+firmware/**/build/
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+*.px4
+*.a
+*.so
+*.dylib
+*.dSYM/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+.ccache/
+
+# PX4 submodule/toolchain artifacts
+firmware/px4/Firmware/
+firmware/px4/.vscode/
+
+# ==== Python / companion computer & analysis ====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.python-version
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.tox/
+pip-wheel-metadata/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+analysis/notebooks/**/*.html
+
+# ==== Data (large / generated) ====
+analysis/data/raw/*
+!analysis/data/raw/.gitkeep
+analysis/data/processed/*
+!analysis/data/processed/.gitkeep
+*.csv
+*.bag
+*.ulg
+*.parquet
+!**/sample_data/**
+
+# ==== Simulation ====
+simulation/gazebo/**/log/
+simulation/**/*.log
+.gazebo/
+
+# ==== OS / editor ====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ==== Secrets / config ====
+.env
+.env.*
+*.pem
+*.key
+secrets/
