@@ -37,14 +37,43 @@ is time lost from control and estimation. Sensor fusion reinforces the project; 
 
 ## Technical framework
 
-### Config A stack
-- Frame: 4" quadrotor (community design for V1, custom Fusion design for V2)
-- FC: Pixhawk-class H7 (Matek H743-Slim candidate)
+### Config A stack (updated 2026-12-22)
+- Frame: Own 3D-printed 4" frame in PETG for V1 (ADR-006): four identical replaceable arms, low
+  canopy, rear GPS mast, battery rails, no prop guards. Model:
+  [Droneramme 4 tommer V1](https://claude.ai/artifact/TTk3dNYQcVvsGVm6e76kBf)
+- FC: **Holybro Kakute H7 Mini** (20x20mm, PX4 manufacturer-supported; NOT Matek H743-Slim, which
+  turned out to be community-supported only)
+- ESC: Sequre Blueson 4in1 A1 (20x20mm, 65A, AM32)
+- Motors: T-Motor F1404 KV2900 (4x)
+- Propellers: Gemfan Hurricane 4024 2-blade (the frame is sized for 4"). Gemfan 3520 3-blade also
+  bought, and fits.
+- Battery: CNHL FPV Black Series V2 4S 1300mAh 130C XT60
+- UBEC: SparkFun BabyBuck Regulator 5V (fixed 5V, 3.5A)
+- GPS/mag: Holybro Micro M10 GPS with case (u-blox M10 + IST8310 compass)
+- RC: Radiomaster Pocket (transmitter) + SpeedyBee Nano 2.4G ELRS (receiver)
 - Autopilot: PX4 (not ArduPilot)
 - Companion: Raspberry Pi Zero 2 W
-- Comms: MAVLink over UART between FC and Pi
-- Camera (phase 4): Pi Camera Module 3
-- AUW target: ~330-360g, under 400g
+- ToF: Pololu VL53L1X Distance Sensor (carrier 3415)
+- Comms: MAVLink over UART between FC and Pi (TELEM1, R1/T1)
+- Camera (phase 4): Pi Camera Module 3, deferred, not part of the first build
+- AUW estimate: ~430g, over the under-400g target (the earlier estimate was ~325g)
+
+#### FC UART assignment (confirmed against PX4 defaults for Kakute H7 Mini)
+- R1/T1 → TELEM1 → Pi companion (MAVLink)
+- R4/T4 → GPS1 → GPS module (crossed: GPS TX→FC R4, GPS RX→FC T4)
+- Scl/Sda → I2C → GPS compass
+- R6/T6 → RC port → ELRS receiver (crossed: receiver TX→FC R6, receiver RX→FC T6)
+- JST-SH-8P → 4-in-1 ESC (motor signals, telemetry, current sense). **WARNING:** the wiring diagram
+  shows different pin orders on the FC and the ESC. Measure every wire and move them before
+  connecting power.
+
+#### PX4 Quad X motor numbering (confirmed from the Airframe Reference)
+- M1 = front right, CCW
+- M2 = rear left, CCW
+- M3 = front left, CW
+- M4 = rear right, CW
+- The ESC sits with its battery pads toward the nose in the V1 frame, so M1 and M3 must be swapped in
+  QGroundControl
 
 ### Software architecture
 - Custom PX4 modules for attitude/position controller and estimator (C++)
@@ -58,7 +87,8 @@ is time lost from control and estimation. Sensor fusion reinforces the project; 
 - **PX4, not ArduPilot:** More modular, stronger academic tradition, easier to swap modules
 - **OpenCV color tracking, not MediaPipe/IMX500:** Simplest for the demo, frees up time for core
   learning
-- **Community frame V1, custom V2:** Fly first, let measurements inform the redesign
+- **Own printed frame for V1 (ADR-006, replaces ADR-005):** Flat arms designed for carbon are too
+  flexible in PETG. V2 is optional and keeps the same motor geometry
 - **4" (not 3" or 5"):** Sweet spot between safety, flight time, and portability
 - **Pi Zero 2 W (not Pi 4):** Weight savings for a smaller drone, sufficient for the chosen vision
   stack
@@ -82,9 +112,20 @@ Rationale: Norwegian for thinking (faster flow), English for code (industry stan
 
 ## Current status
 
-- **Phase:** Concept phase (pre-phase 1)
-- **Next concrete milestone:** Order components by 2026-08-01
-- **Open questions:** Final FC choice (Matek H743-Slim vs Holybro Kakute H7), RC transmitter choice
+- **Phase:** Concept phase → entering phase 1 (hardware up)
+- **Bought (2026-12-22):** FC, ESC, motors, propellers, battery, GPS, RC transmitter and receiver, two
+  smoke stoppers
+- **Not on the receipt:** Pi Zero 2 W, ToF and UBEC; confirm whether they are ordered
+- **Frame:** V1 is modelled but not printed. Dimensions come from datasheets and must be checked
+  against the parts. Vibration, crashes and heat are untested.
+- **Wiring diagram:** Drawn for all parts, but the 8-pin cable between FC and ESC must be checked (see
+  UART assignment)
+- **Suppliers:** Elefun (FC/motors/ESC/battery/GPS/RC, bought), Electrokit (ToF/UBEC), Komplett
+  (Pi Zero 2 W)
+- **Next concrete milestone:** Measure the parts and test-print one arm. PX4 SITL setup in parallel,
+  then soldering from the wiring diagram
+- **Open questions:** Weight target (raise 400g or recover the weight in V2), EKF/controller
+  architecture (on the FC, the Pi or split; decided in phase 2-3 after MAVLink prototyping)
 
 ## Instructions for Claude Code
 
