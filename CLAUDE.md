@@ -38,9 +38,10 @@ is time lost from control and estimation. Sensor fusion reinforces the project; 
 ## Technical framework
 
 ### Config A stack (updated 2026-12-22)
-- Frame: Own 3D-printed 4" frame in PETG for V1 (ADR-006): four identical replaceable arms, low
-  canopy, rear GPS mast, battery rails, no prop guards. Model:
-  [Droneramme 4 tommer V1](https://claude.ai/artifact/TTk3dNYQcVvsGVm6e76kBf)
+- Frame: Own 3D-printed 4" frame in PETG, V2 (ADR-006): four identical replaceable arms, low
+  canopy, rear GPS mast, battery rails, power plug on the left side, no prop guards. Model:
+  [Droneramme 4 tommer V2](https://claude.ai/artifact/H5FqRMzumRCv9dvLEKqjx6). Replaces
+  [V1](https://claude.ai/artifact/TTk3dNYQcVvsGVm6e76kBf), which should not be built
 - FC: **Holybro Kakute H7 Mini** (20x20mm, PX4 manufacturer-supported; NOT Matek H743-Slim, which
   turned out to be community-supported only)
 - ESC: Sequre Blueson 4in1 A1 (20x20mm, 65A, AM32)
@@ -48,6 +49,7 @@ is time lost from control and estimation. Sensor fusion reinforces the project; 
 - Propellers: Gemfan Hurricane 4024 2-blade (the frame is sized for 4"). Gemfan 3520 3-blade also
   bought, and fits.
 - Battery: CNHL FPV Black Series V2 4S 1300mAh 130C XT60
+- Frame power plug: XT60E-M with screw mount (not bought). Measure the hole spacing before printing
 - UBEC: SparkFun BabyBuck Regulator 5V (fixed 5V, 3.5A)
 - GPS/mag: Holybro Micro M10 GPS with case (u-blox M10 + IST8310 compass)
 - RC: Radiomaster Pocket (transmitter) + SpeedyBee Nano 2.4G ELRS (receiver)
@@ -56,7 +58,7 @@ is time lost from control and estimation. Sensor fusion reinforces the project; 
 - ToF: Pololu VL53L1X Distance Sensor (carrier 3415)
 - Comms: MAVLink over UART between FC and Pi (TELEM1, R1/T1)
 - Camera (phase 4): Pi Camera Module 3, deferred, not part of the first build
-- AUW estimate: ~430g, over the under-400g target (the earlier estimate was ~325g)
+- AUW estimate: ~402g for V2, just over the under-400g target (V1: ~424g)
 
 #### FC UART assignment (confirmed against PX4 defaults for Kakute H7 Mini)
 - R1/T1 → TELEM1 → Pi companion (MAVLink)
@@ -72,8 +74,8 @@ is time lost from control and estimation. Sensor fusion reinforces the project; 
 - M2 = rear left, CCW
 - M3 = front left, CW
 - M4 = rear right, CW
-- The ESC sits with its battery pads toward the nose in the V1 frame, so M1 and M3 must be swapped in
-  QGroundControl
+- The ESC sits with its battery pads toward the nose in the frame (V1 and V2), so M1 and M3 must be
+  swapped in QGroundControl
 
 ### Software architecture
 - Custom PX4 modules for attitude/position controller and estimator (C++)
@@ -87,8 +89,9 @@ is time lost from control and estimation. Sensor fusion reinforces the project; 
 - **PX4, not ArduPilot:** More modular, stronger academic tradition, easier to swap modules
 - **OpenCV color tracking, not MediaPipe/IMX500:** Simplest for the demo, frees up time for core
   learning
-- **Own printed frame for V1 (ADR-006, replaces ADR-005):** Flat arms designed for carbon are too
-  flexible in PETG. V2 is optional and keeps the same motor geometry
+- **Own printed frame (ADR-006, replaces ADR-005):** Flat arms designed for carbon are too flexible in
+  PETG. V2 is built instead of V1: lighter, stronger arm mounts, and the power plug moved away from
+  the battery. The motor geometry is the same
 - **4" (not 3" or 5"):** Sweet spot between safety, flight time, and portability
 - **Pi Zero 2 W (not Pi 4):** Weight savings for a smaller drone, sufficient for the chosen vision
   stack
@@ -116,15 +119,17 @@ Rationale: Norwegian for thinking (faster flow), English for code (industry stan
 - **Bought (2026-12-22):** FC, ESC, motors, propellers, battery, GPS, RC transmitter and receiver, two
   smoke stoppers
 - **Not on the receipt:** Pi Zero 2 W, ToF and UBEC; confirm whether they are ordered
-- **Frame:** V1 is modelled but not printed. Dimensions come from datasheets and must be checked
-  against the parts. Vibration, crashes and heat are untested.
+- **Frame:** V2 is modelled, strength-calculated and safety-reviewed with AI, but not printed.
+  Dimensions come from datasheets and must be checked against the parts. Vibration, heat, ESC cooling
+  and crashes are untested, and someone with drone-building experience must review it before flight
+- **Printer:** Bambu Lab P2S with common materials, but not PC
 - **Wiring diagram:** Drawn for all parts, but the 8-pin cable between FC and ESC must be checked (see
   UART assignment)
 - **Suppliers:** Elefun (FC/motors/ESC/battery/GPS/RC, bought), Electrokit (ToF/UBEC), Komplett
   (Pi Zero 2 W)
 - **Next concrete milestone:** Measure the parts and test-print one arm. PX4 SITL setup in parallel,
   then soldering from the wiring diagram
-- **Open questions:** Weight target (raise 400g or recover the weight in V2), EKF/controller
+- **Open questions:** Weight target (accept ~402g or cut 2g more), EKF/controller
   architecture (on the FC, the Pi or split; decided in phase 2-3 after MAVLink prototyping)
 
 ## Instructions for Claude Code
